@@ -19,7 +19,8 @@ function feedRand(el){const war=$('.frand',el);if(!BREIT()||EINF()){war?.remove(
 // Unter der großen Freundekarte: die letzte Reise von jedem
 const freundReisen=at=>BREIT()&&!EINF()&&at.length?`<div class="fzul">${[...at].sort((p,q)=>span(p[1])[0]<span(q[1])[0]?1:-1).slice(0,6).map(([u,a])=>`<button data-act="prof|${u}"><span class="pic">${covImg(a,'','loading="lazy"')}${ava(u)}</span><b>${esc(a.title)}</b><small>${esc(first(u))}</small></button>`).join('')}</div>`:'';
 // Ein Chat liegt bei „Freunde“ rechts neben der Liste: immer nur einer, und beim Reiterwechsel geht er zu
-const chatsZu=()=>{if(BREIT())$$('#sheets>.scr.chat').forEach(e=>e.closeMe())};
+// true = es war schon ein Chat offen. Der neue erscheint dann sofort, sonst scheint beim Wechseln kurz die Karte durch (Team, 28.12.2026)
+const chatsZu=()=>{const l=BREIT()?$$('#sheets>.scr.chat'):[];l.forEach(e=>e.closeMe());return l.length>0};
 // Post und Chats sind sonst ein Seitenfenster: Tippen daneben schließt es
 document.addEventListener('click',e=>{const t=e.target;if(t.matches?.('.scr.chat,.scr.postl')&&BREIT()&&e.clientX<t.getBoundingClientRect().left){e.stopPropagation();t.closeMe()}},true);
 // Beim Drehen nichts neu bauen, was schon da ist: Die Aufteilung macht breit.css, dazu kommen nur Seitenspalte und die Punkte auf der Karte

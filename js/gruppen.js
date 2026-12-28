@@ -26,7 +26,7 @@ const say=(k,m)=>{m={me:1,t:Date.now(),...m};while(rkRoh(k).some(x=>x.t===m.t))m
 const chatNeu=k=>$$('.scr.chat').forEach(e=>e.dataset.k===k&&e.netDraw?.());
 function chatScreen(k){const g=grp(k);if(!g&&isBlock(k))return friendMenu(k);if(!g&&!X().friends.includes(k))return toast(`Schreiben könnt ihr euch, sobald ihr befreundet seid`);
   const kopf=()=>g?`<button class="phead" data-act="grinfo|${k}">${grAva(g)}<span><b>${esc(g.n)}</b><small>${g.weg?'Du bist nicht mehr dabei':g.mit.length+' dabei'}</small></span></button>`:`<button class="phead" data-act="prof|${k}">${ava(k)}<span><b>${esc(usr(k).name)}${modHak(k)}</b></span></button>`;
-  chatsZu();const s=page_(kopf(),'','chat');s.el.dataset.k=k;s.el.insertAdjacentHTML('afterbegin',hgDiv(null,'chg'));let n0=-1,auf=0,hg0;
+  const wechsel=chatsZu(),s=page_(kopf(),'','chat');if(wechsel)s.el.style.animation='none';s.el.dataset.k=k;s.el.insertAdjacentHTML('afterbegin',hgDiv(null,'chg'));let n0=-1,auf=0,hg0;
   const draw=()=>{const l=chatL(k),oben=s.in.scrollTop,unten=s.in.scrollHeight-s.in.clientHeight-oben<80;if(g){const h=$('.shead h2',s.el),x=kopf();if(h.innerHTML!==x)h.innerHTML=x;$('.cin',s.el).hidden=!!g.weg}
     const hj=JSON.stringify(X().hg?.[k]||null);if(hj!==hg0){hg0=hj;$('.chg',s.el).outerHTML=hgDiv(X().hg?.[k],'chg');s.el.classList.toggle('mithg',hj!=='null')}
     const zeig=l.filter(m=>!m.sys&&m.me).at(-1),da=zeig?gesehenVon(k,zeig).length:0;

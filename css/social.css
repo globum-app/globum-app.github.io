@@ -811,3 +811,5 @@ html{touch-action:pan-x pan-y}
 .dtab{overflow-x:auto}.dtab table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.dtab th{text-align:right;font-weight:600;color:var(--soft);padding:8px 6px}.dtab td{text-align:right;padding:9px 6px;border-top:1px solid var(--line);white-space:nowrap}.dtab :is(th,td):first-child{text-align:left;padding-left:0}
 @media(min-width:700px){.dza{grid-template-columns:repeat(4,1fr)}.dgi{grid-template-columns:1fr 1fr}.din{grid-template-columns:repeat(4,1fr)}}@media(min-width:1000px){.dash{max-width:none}}
 .pkr .note{margin-top:16px}
+/* Räder für das Reisedatum: darunter steht der gewählte Tag mit Wochentag */
+.drtag{text-align:center;font:600 16px/1.4 var(--title);color:var(--ink);margin:12px 0 4px}input[type=date]{cursor:pointer}

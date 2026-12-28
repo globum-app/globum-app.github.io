@@ -25,7 +25,7 @@ function qrMal(c,text,dunkel='#1d2b45'){const f=qrFelder(text),k=20,r=4;c.width=
     const weg=e=>{if(e.tagName==='path')return new Path2D(P(e,'d'));const p=new Path2D();p.arc(+P(e,'cx'),+P(e,'cy'),+P(e,'r'),0,7);return p};
     g.strokeStyle=dunkel;g.lineWidth=30;$$('.gs>*',svg).forEach(e=>g.stroke(weg(e)));g.fillStyle='#3f8796';g.fill(weg($('.gb',svg)));g.fillStyle=g.strokeStyle='#9cc27f';g.lineWidth=3;$$('.gl',svg).forEach(e=>{g.fill(weg(e));g.stroke(weg(e))});g.restore()}
   c.setAttribute('role','img');c.setAttribute('aria-label','QR-Code')}
-// Gezeigt wird immer ein Bild, keine Zeichenfläche: Das Huawei-Tablet verwirft die beim Schließen, dann war der Code kurz weiß (Team, 28.12.2026)
+// Gezeigt wird ein Bild, keine Zeichenfläche: So lässt es sich auch gedrückt halten und beim Schließen mitkopieren (slideOut in ui.js)
 function qrBild(i,text){const c=document.createElement('canvas');qrMal(c,text);i.alt='QR-Code';i.src=c.toDataURL()}
 // Fehler ausbessern (Reed-Solomon, bis z/2 falsche Zeichen je Block, z = Prüfzeichen). Gibt die Datenzeichen oder null
 function qrHeil(w,z){const S=Array.from({length:z},(_,i)=>w.reduce((a,b)=>gm(a,GE[i])^b,0));if(S.some(Boolean)){let C=[1],B=[1],L=0,m=1,b=1;for(let n=0;n<z;n++){let d=S[n];for(let i=1;i<=L;i++)d^=gm(C[i]||0,S[n-i]);if(!d){m++;continue}const T=[...C],k=GE[(GL[d]-GL[b]+255)%255];for(let i=0;i<B.length;i++)C[i+m]=(C[i+m]||0)^gm(k,B[i]);for(let i=0;i<C.length;i++)C[i]||=0;if(2*L<=n){L=n+1-L;B=T;b=d;m=1}else m++}
