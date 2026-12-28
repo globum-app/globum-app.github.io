@@ -11,7 +11,10 @@ const TIPPS=()=>[
   ['crew',()=>X().friends.length&&tippAlb(5,a=>!a.ev&&!a.with?.length),a=>`Were you there together? “${esc(a.title)}”`,'Let friends add their photos',IC.addp,a=>{openAlbum(a.id);crewSheet(a.id)}],
   ['um',()=>Object.entries(X().gr||{}).find(([k,g])=>!g.weg&&!g.c.some(umVon)),()=>'Can’t agree?','Just take a vote in your group',IC.order,([k])=>{chatScreen(k);umNeu(k,()=>chatNeu(k))}],
   ['pdf',()=>tippAlb(20),a=>`“${esc(a.title)}” as a present`,'Turn it into a PDF to print',IC.book2||IC.photo,a=>pdfSheet(a)],
-  ['suche',()=>sichAlben().length>=8,()=>'Looking for a particular photo?','The search also finds your captions',IC.eye,()=>{tippAlben();$('#q').focus()}]];
+  ['suche',()=>sichAlben().length>=8,()=>'Looking for a particular photo?','The search also finds your captions',IC.eye,()=>{tippAlben();$('#q').focus()}],
+  // Kommt ab und zu wieder (Team, 28.12.2026): nach dem Ausblenden oder Abschicken 30 Tage Ruhe, S.tipp.fb = seit wann
+  ['fb',()=>supaOn()&&!sperrDa()&&!S.start&&sichAlben().length>0&&Date.now()-(S.tipp?.fb||0)>30*DAY,()=>'Do you have an idea for Globum?','Write to the team. Every piece of feedback gets read',IC.chat,()=>feedbackSheet()]];
+const fbTippAus=()=>{const s=tippS();s.fb=Date.now();delete s.g.fb};
 // Alle, die gerade passen. Weggetipptes kommt nicht wieder, Erledigtes verschwindet von selbst
 const tippL=()=>EINF()||!S.intro?[]:TIPPS().filter(x=>!S.tipp?.x?.[x[0]]).map(x=>[x,x[1]()]).filter(([,z])=>z),tippS=()=>(S.tipp||={},S.tipp.x||={},S.tipp.g||={},S.tipp),
   tippNeu=()=>{for(const e of [$('.frand'),...document.getElementsByClassName('postl')])e?.redraw?.()},tippFrisch=()=>tippL().some(([x])=>!S.tipp?.g?.[x[0]]);
@@ -29,6 +32,6 @@ function tippHTML(){const l=tippL(),s=tippS();if(l.some(([x])=>!s.g[x[0]])){for(
   return`${st}<div class="nl tippl">${l.map(([[k,,t,u,ic],z])=>`<div class="sug hkart"><button data-act="tipp|${k}">${ic}<span><b>${t(z)}</b><small>${u}</small></span></button><button class="x" data-act="tippx|${k}" aria-label="Hide tip">${IC.x}</button></div>`).join('')||(st?'':'<div class="empty"><h2>No tips right now</h2><p>New ones appear by themselves.</p></div>')}</div>`}
 // Was bei den Alben passiert, braucht den Reiter Alben: erst die Post schließen, dann hin
 const tippAlben=()=>{for(const e of[...document.getElementsByClassName('postl')])e.closeMe();reiter('alben')};
-Object.assign(PLACT,{tipp(k){const g=tippL().find(([x])=>x[0]===k);if(!g)return tippNeu();g[0][5](g[1])},tippx(k,b){tippS().x[k]=1;save();foldAway(b.closest('.hkart'),tippNeu)}});
+Object.assign(PLACT,{tipp(k){const g=tippL().find(([x])=>x[0]===k);if(!g)return tippNeu();g[0][5](g[1])},tippx(k,b){if(k==='fb')fbTippAus();else tippS().x[k]=1;save();foldAway(b.closest('.hkart'),tippNeu)}});
 // Zurück aus dem Album kann ein Tipp erledigt sein
 {const zu=closeAlbum;closeAlbum=(...a)=>{const r=zu(...a);tippNeu();return r}}
