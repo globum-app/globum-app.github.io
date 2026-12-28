@@ -15,7 +15,9 @@ const evBild=p=>S.albums.some(a=>a.ev&&a.photos.includes(p));
 // Umschalter über der Suche
 function evSchalter(){const e=$('#artw');e.hidden=tab!=='alben';e.innerHTML=[[0,'Reisen'],[1,'Events']].map(([v,n])=>`<button class="${+evAn===v?'on':''}" data-act="art|${v}" aria-pressed="${+evAn===v}">${n}</button>`).join('');
   const f=$('#fab'),n=tab==='alben'&&evAn?'Neues Event':tab==='karte'&&S.nurW?'Neues Ziel':'Neues Album';f.setAttribute('aria-label',n);$('span',f).textContent=n;$('#q').placeholder=tab==='karte'?'Reise oder Ort suchen':evAn?'Event suchen':'Reise suchen'}
-function evSetz(v){evAn=!!v;evSchalter();drawChips();drawGrid();$('#v-alben').scrollTop=0}
+function evSetz(v){v=!!+v;const neu=()=>{evAn=v;evSchalter();drawChips();drawGrid()},w=$('#v-alben'),g=$('#grid');if(v===evAn||tab!=='alben'){neu();w.scrollTop=0;return}
+  // Die alten Alben wandern in eine Hülle mit derselben Kennung (für die Stile), sie steht hinter der echten
+  gleitAlt?.();const f0=farbVon($$('#artw button')),h=g.cloneNode(false);gleiten(w,v?1:-1,[g],()=>{h.append(...g.childNodes);neu();return{neu:[g]}},null,h);farbGleit(f0,$$('#artw button'))}
 // Aus einer Reise ein Event machen und zurück. Die Orte der Reise bleiben in a.plx aufgehoben
 function evWechsel(a,ev,wo){if(ev){if(!a.ev){a.plx=a.places;a.places=[];delete a.live;delete a.plan}a.ev=ev;a.wo=(wo||'').trim();return}
   if(!a.ev)return;delete a.ev;delete a.wo;a.places=a.plx||[];delete a.plx;for(const p of a.photos)if(p.lat!=null&&!a.places.some(q=>km(p,q)<=40))a.places.push(nameAt(p.lat,p.lon))}
