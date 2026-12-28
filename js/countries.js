@@ -11,7 +11,10 @@ const rowC=c=>{const k=c.a3,[a,b]=regStat(k);return`<div class="land"><span clas
 function drawWorld(){const c=$('#wc');if(c)paintWorld(c,seenC)}
 // Fertig gemalte Umrisse je Größe und Farben: Die Weltkarte neu zu malen dauert auf dem Tablet zu lange, sie steht in Feed, Freunde und Pass
 const weltV=new Map;
-function paintWorld(c,seenC,trips){const w=c.clientWidth;if(!w)return;const r=Math.min(2,devicePixelRatio||1),h=w*.47,g0=c.getContext('2d');c.width=w*r;c.height=h*r;let g=g0;const a=cssv('--seen'),b=cssv('--land'),l=cssv('--border'),X=x=>(x+172)/355*w,Y=y=>(84-y)/142*h,k0=[w,r,a,b,l,WORLD.length,Object.entries(seenC).filter(x=>x[1]).map(([k,v])=>k+(Array.isArray(v)?v[0]:'')).sort()].join(),fert=weltV.get(k0);
+// Gemalte Karten wechseln ihre Farben nicht von selbst: Jede merkt sich, was sie zeigt, und wird bei neuen Farben neu gemalt, auch in verdeckten Reitern (Team, 28.12.2026: helle Länder auf dunklem Meer)
+const weltFarb=()=>['--seen','--land','--border','--pin','--card'].map(cssv).join();
+function weltNeu(){const f=weltFarb();for(const c of $$('canvas'))if(c._welt&&c._welt.f!==f)paintWorld(c,...c._welt.a)}
+function paintWorld(c,seenC,trips){const w=c.clientWidth||c._welt?.w;if(!w)return;c._welt={w,f:weltFarb(),a:[seenC,trips]};const r=Math.min(2,devicePixelRatio||1),h=w*.47,g0=c.getContext('2d');c.width=w*r;c.height=h*r;let g=g0;const a=cssv('--seen'),b=cssv('--land'),l=cssv('--border'),X=x=>(x+172)/355*w,Y=y=>(84-y)/142*h,k0=[w,r,a,b,l,WORLD.length,Object.entries(seenC).filter(x=>x[1]).map(([k,v])=>k+(Array.isArray(v)?v[0]:'')).sort()].join(),fert=weltV.get(k0);
   if(!fert){const u=document.createElement('canvas');u.width=c.width;u.height=c.height;g=u.getContext('2d',{willReadFrequently:true});/* rechnet der Prozessor: der Grafikchip von des Teams Tablet lässt die Füllung weg */g.scale(r,r);g.lineWidth=.4;g.strokeStyle=l;
   const fa=k=>Array.isArray(seenC[k])?seenC[k][0]:seenC[k]?a:b;for(const s of new Set(WORLD.map(f=>fa(f.properties.k)))){g.beginPath();for(const f of WORLD)if(fa(f.properties.k)===s)for(const p of ringsOf(f)){let lx=1e9,ly=1e9;p[0].forEach(([x,y],i)=>{const px=X(x),py=Y(y);if(i&&Math.abs(px-lx)+Math.abs(py-ly)<.7)return;i?g.lineTo(px,py):g.moveTo(px,py);lx=px;ly=py});g.closePath()}g.fillStyle=s;g.fill();g.stroke()}
   if(weltV.size>5)weltV.delete(weltV.keys().next().value);weltV.set(k0,u)}

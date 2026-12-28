@@ -824,3 +824,5 @@ html{touch-action:pan-x pan-y}
 .sheet:has(.zry:not([hidden])) :is(.zrt,.drtag){visibility:hidden}
 /* Reisen | Events: Das Feld gleitet zum anderen Knopf */
 #artw{position:relative}#artw::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:10px;background:var(--pen);transition:transform .34s cubic-bezier(.3,.75,.25,1)}#artw:has(button:last-child.on)::before{transform:translateX(100%)}#artw button{position:relative}#artw .on{background:none}@media(prefers-reduced-motion:reduce){#artw::before{transition:none}}
+/* Karte geht aus der Vorschau auf */
+.kmorph{position:absolute;transform-origin:0 0;overflow:hidden;pointer-events:none;z-index:900;will-change:transform,opacity;background:var(--sea)}
