@@ -10,7 +10,7 @@ let nullAn=false;
 const nullSperre=()=>sperrDa()?'This isn’t possible while your account is suspended':/^k[0-9a-f]{8}-[0-9a-f-]{27}$/.test(NETP()?.id||'')&&!supaOn()?'Please log in again first':'';
 // Vorher ein Code per E-Mail. Auch der Server verlangt ihn: Die Sitzung muss in den letzten 10 Minuten mit einem Code entstanden sein. Gibt einen Fehlertext zurück, '' = erledigt
 async function nullMitCode(){const f=nullSperre();if(f)return f;const nichts='No connection. Nothing was deleted';if(!supaOn())return kontoNull();const an=await mailAn();if(an===null)return nichts;if(!an)return kontoNull();
-  const mail=await sbMail();if(!mail)return nichts;const z=await mailCode(mail,'otp','Enter code','Reset account',`${APPN} has sent a code to <b>${esc(mail)}</b>. As soon as you confirm it, your account will be emptied.`);if(!z.r)return z.zu?'Nothing was deleted without the code':z.err+'. Nothing was deleted';
+  const mail=await sbMail();if(!mail)return nichts;const z=await mailCode(mail,'otp','Enter code','Reset account',`${APPN} has sent a code to <b>${esc(mail)}</b>. As soon as you confirm it, your account will be emptied.`,null,0,false);if(!z.r)return z.zu?'Nothing was deleted without the code':z.err+'. Nothing was deleted';
   if(z.r.user?.id!==sbSess?.uid)return'That didn’t work. Nothing was deleted';const alt=sbSess.at;sbKeep(z.r);if(alt!==z.r.access_token)sbEnde(alt);return kontoNull()}
 // Gibt einen Fehlertext zurück, '' = erledigt. Erst der Server, dann das Gerät: Klappt es dort nicht, bleibt alles, wie es war
 async function kontoNull(){if(nullAn)return'Just a moment longer';const g=nullSperre();if(g)return g;

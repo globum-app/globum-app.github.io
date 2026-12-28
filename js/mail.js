@@ -10,13 +10,14 @@ const codeFehler=r=>r.status===0?MAILWEG:r.status===429?'Zu viele Versuche. Bitt
 const codeFeld=`<label class="f"><span>Code aus der E-Mail</span><input id="mcode" class="inp mcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" enterkeyhint="done"></label>`;
 
 // Fenster mit Code-Feld. pruefe(code) gibt einen Fehlertext zurück oder '' wenn alles stimmt. Ergebnis: true, oder false beim Schließen
-function codeSheet({titel,text,unten='',knopf='Weiter',pruefe,neu}){return new Promise(fertig=>{let ok=false,busy=false,t0=Date.now(),uhr;
+function codeSheet({titel,text,unten='',knopf='Weiter',pruefe,neu,selbst=true}){return new Promise(fertig=>{let ok=false,busy=false,zul='',t0=Date.now(),uhr;
   const f=t=>{const e=$('#mcerr',s.el);if(e){e.hidden=!t;e.textContent=t||''}},last=(on,t)=>{busy=on;const b=$('[data-do=go]',s.el);if(b){b.disabled=on;b.textContent=on?'Einen Moment …':knopf}},
     warte=()=>{const b=$('[data-do=neu]',s.el);if(!b)return clearInterval(uhr);const r=60-Math.floor((Date.now()-t0)/1000);b.disabled=r>0;b.textContent=r>0?`Neuer Code in ${r} s`:'Neuen Code schicken'};
   const s=sheet(titel,`${text}${codeFeld}<small class="rerr" id="mcerr" role="alert" hidden></small>${unten}<p><button class="pwlost" data-do="neu" disabled></button></p><p class="small">Nichts angekommen? Schau auch im Spam-Ordner nach.</p>`,{
     async go(){if(busy)return;const c=$('#mcode',s.el).value.replace(/\D/g,'');if(c.length<6){f('Der Code hat mindestens 6 Ziffern');return $('#mcode',s.el).focus()}f('');last(true);const e=await pruefe(c,s);last(false);if(!s.el.isConnected)return;if(e){f(e);return}ok=true;s.close()},
     async neu(){if(busy)return;t0=Date.now();warte();const r=await neu();if(!s.el.isConnected)return;if(r.ok){f('');toast('Ein neuer Code ist unterwegs')}else f(mailFehler(r))},
-    input(){f('')}},`<button class="btn" data-do="go">${knopf}</button>`);
+    /* Mit der sechsten Ziffer geht es von selbst weiter (Team, 28.12.2026), jeder Code nur einmal. Nicht, wo der Knopf selbst eine Zusage ist: Zustimmung der Eltern, Konto zurücksetzen */
+    input(){f('');const c=$('#mcode',s.el).value.replace(/\D/g,''),war=zul;zul=c;if(selbst&&c.length===6&&war!==c&&war.length<=6&&!busy)$('[data-do=go]',s.el).click()}},`<button class="btn" data-do="go">${knopf}</button>`);
   s.el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();$('[data-do=go]',s.el).click()}});
   warte();uhr=setInterval(warte,1000);s.onclose=()=>{clearInterval(uhr);fertig(ok)};setTimeout(()=>$('#mcode',s.el)?.focus(),350)})}
 
@@ -30,8 +31,8 @@ async function sbPwSetzen(at,pw){try{const r=await fetch(SUPA.url+'/auth/v1/user
 
 // Zweiter Schritt nach dem Passwort, beim Anmelden (otp) und beim Ändern des Passworts (recover): Code an die Adresse des Kontos.
 // Ergebnis: {r: neue Sitzung} oder {err}. Die Sitzung, die nur mit Passwort entstand, wird vorher beendet und nie gespeichert
-async function mailCode(mail,weg,titel,knopf,satz,los,vt){const neu=()=>sbAuth(weg,weg==='otp'?{email:mail,create_user:false}:{email:mail}),v=await neu(),eben=v.status===429&&/after \d+ sec/i.test(v.msg||'');if(!v.ok&&!eben)return{err:mailFehler(v)};los?.();let r=null;
-  await codeSheet({titel,text:`<p>${eben?`Der letzte Code an <b>${esc(mail)}</b> gilt noch. Gib ihn hier ein.`:satz||`Zur Sicherheit hat ${APPN} einen Code an <b>${esc(mail)}</b> geschickt.`}</p>`,unten:vt?vtFeld:'',knopf,neu,async pruefe(c,s){const x=await sbAuth('verify',{type:weg==='otp'?'email':'recovery',email:mail,token:c});if(!x.ok||!x.access_token)return codeFehler(x);r=x;if(vt)await vtNeu(x);return''}});return r?{r}:{zu:1,err:'Ohne den Code aus der E-Mail geht es nicht weiter'}}
+async function mailCode(mail,weg,titel,knopf,satz,los,vt,selbst=true){const neu=()=>sbAuth(weg,weg==='otp'?{email:mail,create_user:false}:{email:mail}),v=await neu(),eben=v.status===429&&/after \d+ sec/i.test(v.msg||'');if(!v.ok&&!eben)return{err:mailFehler(v)};los?.();let r=null;
+  await codeSheet({titel,text:`<p>${eben?`Der letzte Code an <b>${esc(mail)}</b> gilt noch. Gib ihn hier ein.`:satz||`Zur Sicherheit hat ${APPN} einen Code an <b>${esc(mail)}</b> geschickt.`}</p>`,unten:vt?vtFeld:'',knopf,neu,selbst,async pruefe(c,s){const x=await sbAuth('verify',{type:weg==='otp'?'email':'recovery',email:mail,token:c});if(!x.ok||!x.access_token)return codeFehler(x);r=x;if(vt)await vtNeu(x);return''}});return r?{r}:{zu:1,err:'Ohne den Code aus der E-Mail geht es nicht weiter'}}
 const sbEnde=at=>fetch(SUPA.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPA.key,authorization:'Bearer '+at}}).catch(()=>{});
 async function anmeldeCode(r,mail){const an=await mailAn();if(an===false||an&&await vtDa(r))return{r};await sbEnde(r.access_token);return an===null?{err:MAILWEG}:mailCode(mail,'otp','Code eingeben','Anmelden','',null,1)}
 
@@ -60,7 +61,7 @@ async function elternFragen(){const st=await sbRpc('eltern_stand');if(st.ok&&st.
     const s=sheet('Zustimmung deiner Eltern',`<p>Du bist unter ${ELTERNAGE}. Deshalb muss deine Mutter, dein Vater oder wer das Sorgerecht hat zustimmen.</p><p>${APPN} schickt dieser Person eine E-Mail mit einem Code. Wer zustimmt, gibt ihn hier ein.</p><label class="f"><span>E-Mail-Adresse eines Elternteils</span><input id="elm" class="inp" type="email" autocomplete="off" autocapitalize="none" value="${esc(st.mail||'')}" enterkeyhint="send"></label><small class="rerr" id="elerr" role="alert" hidden></small>`,{input(){f('')},
       async go(b){if(busy)return;const mail=$('#elm',s.el).value.trim().toLowerCase();if(!MAILOK.test(mail))return f('Bitte prüf die E-Mail-Adresse');if(mail===(X().me.email||'').toLowerCase())return f('Das ist deine eigene Adresse. Hier muss die deiner Eltern stehen');
         busy=true;b.disabled=true;const neu=()=>sbAuth('otp',{email:mail,create_user:true,data:{eltern:'1'}});let r=await sbRpc('eltern_anfrage',{adresse:mail}),e=r.ok?'':r.status===0?MAILWEG:r.fehler||'Hat nicht geklappt';if(!e){r=await neu();if(!r.ok)e=mailFehler(r)}busy=false;b.disabled=false;if(!s.el.isConnected)return;if(e)return f(e);
-        weiter=true;s.close();const ok=await codeSheet({titel:'Code für die Eltern',text:`<p>Der Code ist an <b>${esc(mail)}</b> unterwegs.</p><p>Für die Eltern: Mit dem Code erlaubst du deinem Kind, ${APPN} zu nutzen, und stimmst den Nutzungsbedingungen und der Datenschutzerklärung zu.</p>`,knopf:'Zustimmen',neu,
+        weiter=true;s.close();const ok=await codeSheet({titel:'Code für die Eltern',text:`<p>Der Code ist an <b>${esc(mail)}</b> unterwegs.</p><p>Für die Eltern: Mit dem Code erlaubst du deinem Kind, ${APPN} zu nutzen, und stimmst den Nutzungsbedingungen und der Datenschutzerklärung zu.</p>`,knopf:'Zustimmen',neu,selbst:false,
           async pruefe(c){const v=await sbAuth('verify',{type:'email',email:mail,token:c});if(!v.ok||!v.access_token)return codeFehler(v);
             // Kurz mit dem Zugang der Eltern zustimmen, er wird nicht gespeichert
             try{const q=await fetch(SUPA.url+'/rest/v1/rpc/eltern_ja',{method:'POST',headers:{apikey:SUPA.key,authorization:'Bearer '+v.access_token,'content-type':'application/json'},body:JSON.stringify({kind:sbSess?.uid})}),j=await q.json().catch(()=>({}));

@@ -10,7 +10,7 @@ let nullAn=false;
 const nullSperre=()=>sperrDa()?'Solange dein Konto gesperrt ist, geht das nicht':/^k[0-9a-f]{8}-[0-9a-f-]{27}$/.test(NETP()?.id||'')&&!supaOn()?'Melde dich dafür erst wieder an':'';
 // Vorher ein Code per E-Mail. Auch der Server verlangt ihn: Die Sitzung muss in den letzten 10 Minuten mit einem Code entstanden sein. Gibt einen Fehlertext zurück, '' = erledigt
 async function nullMitCode(){const f=nullSperre();if(f)return f;const nichts='Keine Verbindung. Es wurde nichts gelöscht';if(!supaOn())return kontoNull();const an=await mailAn();if(an===null)return nichts;if(!an)return kontoNull();
-  const mail=await sbMail();if(!mail)return nichts;const z=await mailCode(mail,'otp','Code eingeben','Konto zurücksetzen',`${APPN} hat einen Code an <b>${esc(mail)}</b> geschickt. Sobald du ihn bestätigst, wird dein Konto geleert.`);if(!z.r)return z.zu?'Ohne den Code wurde nichts gelöscht':z.err+'. Es wurde nichts gelöscht';
+  const mail=await sbMail();if(!mail)return nichts;const z=await mailCode(mail,'otp','Code eingeben','Konto zurücksetzen',`${APPN} hat einen Code an <b>${esc(mail)}</b> geschickt. Sobald du ihn bestätigst, wird dein Konto geleert.`,null,0,false);if(!z.r)return z.zu?'Ohne den Code wurde nichts gelöscht':z.err+'. Es wurde nichts gelöscht';
   if(z.r.user?.id!==sbSess?.uid)return'Das hat nicht geklappt. Es wurde nichts gelöscht';const alt=sbSess.at;sbKeep(z.r);if(alt!==z.r.access_token)sbEnde(alt);return kontoNull()}
 // Gibt einen Fehlertext zurück, '' = erledigt. Erst der Server, dann das Gerät: Klappt es dort nicht, bleibt alles, wie es war
 async function kontoNull(){if(nullAn)return'Einen Moment noch';const g=nullSperre();if(g)return g;
