@@ -1,0 +1,34 @@
+// Jede Person hat eine Farbe (Team, 27.12.2026): Karten, Alben, Kalender und Jahresrückblick zeigen sie überall gleich. Nur für einen selbst, Freunde erfahren nichts davon.
+// Bis man selbst wählt, vergibt Globum eine, die noch niemand hat. X().frf[Kennung] = {c: Farbe, a: 1 wenn von Globum vergeben}. Wer nicht in Globum ist, trägt seine Farbe in S.people (p.col)
+const PFF=[['#4a72f5','Blau'],['#f2762e','Orange'],['#2fa65a','Grün'],['#ee5ba8','Pink'],['#17b3a6','Türkis'],['#8e5cf0','Violett'],['#e5484d','Rot'],['#38a9f0','Himmelblau'],['#9bc53d','Limette'],['#c08cf5','Flieder'],['#ff8f7a','Koralle'],['#b07a4f','Braun']],PFK=PFF.map(f=>f[0]);
+// Eigene Farbe vom Farbkreis (Team, 28.12.2026). Bei Personen ohne Konto steht dann p.eig dabei, ältere Zufallsfarben zählen nicht als gewählt
+const pfOk=c=>/^#[0-9a-f]{6}$/i.test(c||''),pfHex=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join(''),pfHsv=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b);return[d?((v===r?(g-b)/d:v===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360:0,v?d/v:0,v]};
+const pfNetz=id=>!!USERS[id]&&!USERS[id].gone;
+function pFarbe(id){if(!id||id==='me')return'';const f=X().frf||={},p=person(id);if(pfOk(f[id]?.c))return f[id].c;if(!pfNetz(id)&&(PFK.includes(p?.col)||p?.eig&&pfOk(p.col)))return p.col;
+  // Neu vergeben: die Farbe, die am seltensten vorkommt
+  const n=c=>Object.values(f).filter(x=>x.c===c).length+S.people.filter(q=>!pfNetz(q.id)&&q.col===c).length,c=PFK.reduce((b,x)=>n(x)<n(b)?x:b);
+  if(pfNetz(id)||!p)f[id]={c,a:1};else p.col=c;save();return c}
+const avaF=(u,c='')=>isMe(u)?ava(u,c):ava(u,c+' pfr',`--pf:${pFarbe(u)}`);
+const pfTon=(c,ziel,t)=>{const x=rgbOf(c[0]==='#'?`${parseInt(c.slice(1,3),16)},${parseInt(c.slice(3,5),16)},${parseInt(c.slice(5,7),16)}`:c),y=rgbOf(ziel);return`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(',')})`};
+// Schräge Streifen für Länder, in denen mehrere Personen dabei waren
+const pfMus={};function pfStreif(l,b=9){if(l.length<2)return l[0];const k=l.join()+b;if(pfMus[k])return pfMus[k];const c=document.createElement('canvas');c.width=l.length*b;c.height=4;const g=c.getContext('2d');l.forEach((f,i)=>{g.fillStyle=f;g.fillRect(i*b,0,b,4)});const m=g.createPattern(c,'repeat');m.setTransform(new DOMMatrix().rotate(-45));return pfMus[k]=m}
+// Alben, in denen alle diese Personen dabei waren
+const pfAlb=ids=>S.albums.filter(a=>!a.by&&a.photos.length&&!upc(a)&&ids.every(i=>a.people?.includes(i)||mems(a).includes(i)));
+// Große Karte: Ist nach Personen gefiltert, leuchten nur die Länder, in denen man mit ihnen war, die übrigen besuchten treten zurück
+let kfAlt='';function kartFarb(){if(!map?.land)return;const P=S.nurW?[]:F.people.filter(i=>person(i)||pfNetz(i)),fs=P.map(pFarbe),l=P.length?pfAlb(P).filter(a=>!F.years.length||F.years.includes(year(a))):[],k=P.length?[fs,F.years,l.map(a=>a.id+a.photos.length+a.places.length)].join('|'):'';if(k===kfAlt)return;kfAlt=k;
+  if(P.length){const da=new Set(l.flatMap(a=>[...landsOf(a)]));map.sc={...Object.fromEntries(Object.keys(seenC).filter(k=>seenC[k]).map(k=>[k,'b'])),...Object.fromEntries([...da].map(k=>[k,fs]))}}else map.sc=undefined;
+  const e=map.getContainer();if(fs.length){e.style.setProperty('--pin',fs[0]);e.style.setProperty('--onpin',onCol(fs[0]));e.style.setProperty('--kpf',fs[0])}else for(const n of['--pin','--onpin','--kpf'])e.style.removeProperty(n);
+  map.land.setStyle(styleFn(map.sc));for(const x in map.hd)map.hd[x].setStyle(styleFn(map.sc))}
+const kartPin=()=>!S.nurW&&F.people.length&&!active?pFarbe(F.people[0])||cssv('--pin'):cssv('--pin');
+function farbSheet(id){const n=pfNetz(id)?first(id):person(id)?.name;if(!n)return;const bild=()=>pfNetz(id)?avaF(id,'pfg'):face(person(id));
+  let auf=!PFK.includes(pFarbe(id)),hsv=pfHsv(pFarbe(id));
+  const draw=()=>{const c=pFarbe(id),ei=!PFK.includes(c);s.draw(`<div class="pfk">${bild()}<p>So findest du ${esc(n)} auf Karten, in Alben, im Kalender und im Jahresrückblick. Das siehst nur du.</p></div><div class="pfw" role="group" aria-label="Farbe">${PFF.map(([h,t])=>`<button data-do="f|${h}" style="--pf:${h};--pfo:${onCol(h)}" aria-pressed="${h===c}" aria-label="${t}">${h===c?IC.ok:''}</button>`).join('')}</div><button class="pfei ${ei?'on':''}" data-do="eigen" aria-expanded="${auf}"><i style="--pf:${ei?c:'var(--card)'}"></i><span>Eigene Farbe</span>${ei?IC.ok:''}</button>${auf?`<div class="pfkr"><div class="pfrad" tabindex="0" role="slider" aria-label="Farbkreis" aria-valuemin="0" aria-valuemax="359"><i></i></div><label class="cropz"><span>Helligkeit</span><input type="range" id="pfh" min="35" max="100" value="${Math.round(hsv[2]*100)}"></label></div>`:''}`);if(auf)stell()};
+  // Während des Ziehens ändert sich nur die Vorschau, gespeichert wird beim Loslassen
+  const stell=()=>{const r=$('.pfrad',s.in),k=r?.firstElementChild;if(!r)return'';const[h,t,v]=hsv,c=pfHex(h,t,v),w=h*Math.PI/180;k.style.left=50+50*t*Math.cos(w)+'%';k.style.top=50+50*t*Math.sin(w)+'%';k.style.background=c;r.style.setProperty('--du',1-v);r.setAttribute('aria-valuenow',Math.round(h));r.setAttribute('aria-valuetext',c);$('#pfh',s.in).style.setProperty('--pf',c);return c};
+  const vor=()=>{const c=stell();$('.pfk',s.in)?.firstElementChild.style.setProperty('--pf',c);$('.pfei i',s.in)?.style.setProperty('--pf',c);return c};
+  const nimm=c=>{if(!pfOk(c))return;const p=person(id);if(pfNetz(id)||!p)(X().frf||={})[id]={c};else{p.col=c;PFK.includes(c)?delete p.eig:p.eig=1}save();kfAlt='';draw();refresh();redrawScreens();if(cur)drawAlbum()};
+  const s=sheet(`Farbe von ${esc(n)}`,'',{f(c){if(!PFK.includes(c))return;hsv=pfHsv(c);nimm(c)},eigen(){auf=!auf;draw();if(auf)s.in.scrollTo?.({top:9999,behavior:'smooth'})},input(t){if(t.id==='pfh'){hsv[2]=t.value/100;vor()}},change(t){if(t.id==='pfh')nimm(vor())}});draw();
+  let zieht=false;const hin=e=>{const r=$('.pfrad',s.in).getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;hsv[0]=(Math.atan2(y,x)*180/Math.PI+360)%360;hsv[1]=Math.min(1,Math.hypot(x,y));hsv[2]=Math.max(.35,hsv[2]);vor()};
+  s.in.addEventListener('pointerdown',e=>{const r=e.target.closest('.pfrad');if(!r||zieht)return;zieht=true;try{r.setPointerCapture(e.pointerId)}catch{}hin(e)});s.in.addEventListener('pointermove',e=>{if(zieht)hin(e)});
+  for(const n of['pointerup','pointercancel'])s.in.addEventListener(n,()=>{if(!zieht)return;zieht=false;nimm(vor())});
+  s.in.addEventListener('keydown',e=>{if(!e.target.matches('.pfrad'))return;const d={ArrowRight:[5,0],ArrowLeft:[-5,0],ArrowUp:[0,.05],ArrowDown:[0,-.05]}[e.key];if(!d)return;e.preventDefault();hsv[0]=(hsv[0]+d[0]+360)%360;hsv[1]=Math.min(1,Math.max(0,hsv[1]+d[1]));nimm(vor());$('.pfrad',s.in).focus({preventScroll:true})})}
