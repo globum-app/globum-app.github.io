@@ -47,11 +47,11 @@ const drMuell=id=>drHol('/drive/v3/files/'+id+'?fields=id',{method:'PATCH',heade
 // Album zerlegen. Was nur für dieses Gerät gilt (Galerie-Kennung, Sicherungszeichen, Video aus dem Edit), bleibt hier
 const DRNUR=new Set(['tmp','gal','gid','sa','si','px']),drRein=p=>{const o={};for(const k in p)if(!DRNUR.has(k)&&p[k]!==undefined)o[k]=p[k];return o},DRNICHT=new Set(['photos','stays','film','siT','sfehl','with','id','kto']);
 const drEigen=p=>mineP(p)&&!p.klein&&!p.src;
-function drTeile(a){const p={},s={},m={};for(const x of a.photos)if(drEigen(x))p[x.id]=drRein(x);for(const x of a.stays||[])if(x?.id)s[x.id]={...x,photos:(x.photos||[]).filter(q=>!q.src).map(drRein)};for(const k in a)if(!DRNICHT.has(k)&&a[k]!==undefined)m[k]=k==='own'&&a.own?drRein(a.own):a[k];
+function drTeile(a){const p={},s={},m={};for(const x of a.photos)if(drEigen(x))p[x.id]=drRein(x);for(const x of a.stays||[])if(x?.id)s[x.id]={...x,photos:(x.photos||[]).filter(q=>!q.src).map(drRein)};for(const k in a)if(!DRNICHT.has(k)&&a[k]!==undefined)m[k]=k==='own'&&a.own?drRein(a.own):k==='pack'&&a.pack?.photos?{...a.pack,photos:a.pack.photos.map(drRein)}:a[k];
   if(a.with?.length)m.mit=a.with.map(w=>({u:w.u,st:w.st}));const pe=(a.people||[]).map(person).filter(Boolean).map(q=>({id:q.id,name:q.name,col:q.col,...(q.eig?{eig:1}:{})}));if(pe.length)m.leute=pe;return{p,s,m}}
 const drFing=t=>({p:gerFing(t.p),s:gerFing(t.s),m:gerFing(t.m)});
 // Welche Dateien gehören dazu? Videos haben zusätzlich -v
-const drKeys=(t,vor=0)=>[...new Set([...Object.values(t.p),...Object.values(t.s).flatMap(x=>x.photos||[]),...(t.m.own?[t.m.own]:[])].flatMap(p=>p?.id?isVid(p)?[p.id,p.id+'-v']:[p.id]:[]))];
+const drKeys=(t,vor=0)=>[...new Set([...Object.values(t.p),...Object.values(t.s).flatMap(x=>x.photos||[]),...(t.m.own?[t.m.own]:[]),...(Array.isArray(t.m.pack?.photos)?t.m.pack.photos:[])].flatMap(p=>p?.id?isVid(p)?[p.id,p.id+'-v']:[p.id]:[]))];
 // Drei Stände zu einem. b = Fingerabdrücke vom letzten Mal, l = hier, r = Drive, w = Vermerke, was gelöscht wurde
 function drMisch(b,l,r,w,s={}){const o={};for(const k in b)if(!(k in l)&&!(k in r))w[k]||=Date.now();for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const L=k in l,R=k in r,B=b[k];if(L&&w[k]){if(B||s[k])continue;delete w[k]}if(L&&R)o[k]=gerHash(l[k])===B?r[k]:l[k];else if(L)o[k]=l[k];else if(B){w[k]=Date.now()}else if(!w[k])o[k]=r[k]}return o}
 async function drLies(x){const j=rein(await(await drHol(`/drive/v3/files/${x.id}?alt=media`)).json());const ob=q=>q&&typeof q==='object'&&!Array.isArray(q)?q:{};return j&&j.id?{id:j.id,p:ob(j.p),s:ob(j.s),m:ob(j.m),w:ob(j.w),tot:+j.tot||0,z:Array.isArray(j.z)?j.z.filter(x=>typeof x==='string').slice(-40):null,aus:j.aus?1:0,tt:+j.tt||0}:null}
@@ -111,7 +111,7 @@ async function drTrans(id,n,o,F,js,sag,nurBild){const D=n.dr,b=D.b?.[id]||{p:{},
 // Neue Pakete warten, solange eine kleine Änderung unterwegs ist
 const drPlatz=async()=>{while(drFlinkN)await new Promise(r=>setTimeout(r,200))};
 // Steckt das Bild noch in irgendeinem Album, auch im Papierkorb?
-const drBraucht=k=>[...S.albums,...S.trash.map(e=>e.a)].some(a=>sichFotos(a).some(p=>p.id===k||p.id+'-v'===k));
+const drBraucht=k=>[...S.albums,...S.trash.map(e=>e.a)].some(a=>[...sichFotos(a),...pkFotos(a)].some(p=>p.id===k||p.id+'-v'===k));
 async function drReihe(l,f,n=3){let i=0;const lauf=async()=>{while(i<l.length){const j=i++;await f(l[j],j)}};await Promise.all(Array.from({length:n},lauf))}
 
 // Wunschziele und Heimatstadt: eine kleine Datei, sie gehen nie über den Globum-Server

@@ -64,7 +64,7 @@ const covImg=(a,cls='',x='')=>{const c=cover(a);return c?`<img class="${cls}" sr
 const OHNE_BEISPIELE=location.hostname.endsWith('github.io')||localStorage.getItem('globum.leer')==='1',istBspU=u=>/^(p[1-5]|u[1-3])$/.test(u),istBspA=id=>/^[sf]-/.test(id);
 // Eigenes und alles von echten Freunden bleibt. Beispielpersonen, die jemand in eigenen Alben markiert hat, bleiben dort als Namen stehen
 function leerStart(){if(firstRun){S.albums=[];S.ticks={c:{},r:{}};S.sug=[];S.dots=[];S.social.posts=[]}const x=S.social,netz=u=>/^k/.test(u),ohne=l=>(l||[]).filter(u=>!istBspU(u));
-  x.friends=x.friends.filter(netz);x.req=x.req.filter(netz);x.sent=x.sent.filter(netz);x.inv=(x.inv||[]).filter(i=>netz(i.u));for(const u in x.chats)if(!netz(u))delete x.chats[u];x.saved=(x.saved||[]).filter(id=>!istBspA(id));x.nx=(x.nx||[]).filter(n=>n.k==='jahr'||n.k==='vorjahr'||netz(n.by));
+  x.friends=x.friends.filter(netz);x.req=x.req.filter(netz);x.sent=x.sent.filter(netz);x.inv=(x.inv||[]).filter(i=>netz(i.u));for(const u in x.chats)if(!netz(u))delete x.chats[u];x.saved=(x.saved||[]).filter(id=>!istBspA(id));x.nx=(x.nx||[]).filter(n=>n.k==='jahr'||n.k==='vorjahr'||n.k==='tage'||netz(n.by));
   for(const k of['fav','merk','mute','block'])if(x[k])x[k]=ohne(x[k]);if(x.rep)x.rep=x.rep.filter(r=>!istBspU(r.u));for(const k of['frf','reqT','gebx'])for(const u in x[k]||{})if(istBspU(u))delete x[k][u];
   for(const k in x.gr||{}){const g=x.gr[k],n=(g.mit||[]).length;g.mit=ohne(g.mit);if(g.mit.length<n&&!g.mit.some(netz)&&!/^k.*\//.test(k))delete x.gr[k]}
   S.albums=S.albums.filter(a=>!istBspA(a.id));S.trash=(S.trash||[]).filter(e=>!istBspA(e.a.id));S.sug=[];for(const a of S.albums)if(a.with?.some(w=>istBspU(w.u)))a.with=a.with.filter(w=>!istBspU(w.u));

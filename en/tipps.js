@@ -3,6 +3,8 @@
 const tippAlb=(n,f=()=>true)=>sichAlben().filter(a=>!a.arch&&a.photos.length>=n&&f(a)).sort((a,b)=>D(span(b)?.[0]||0)-D(span(a)?.[0]||0))[0];
 const TIPPS=()=>[
   ['edit',()=>tippAlb(8,a=>!a.film),a=>`Make a video from “${esc(a.title)}”`,'With music, in less than a minute',IC.play,a=>openAlbum(a.id,1)],
+  ['tage',()=>S.albums.find(a=>tbLaeuft(a,today())&&!tbHat(a).length),a=>`Put “${esc(a.title)}” into words`,'A few lines a day, just for you',IC.tb,a=>tbAuf(a.id)],
+  ['pack',()=>S.albums.find(a=>upc(a)&&pkKann(a)&&!istBspA(a.id)&&!pkDa(a)),a=>`What’s coming along? “${esc(a.title)}”`,'Write your packing list, with a photo of your suitcase too',IC.pack,a=>{openAlbum(a.id);packSheet(a)}],
   ['fav',()=>tippAlb(20,a=>!a.photos.some(p=>p.fav)),()=>'Give your best photos a star','They’ll then be in every video',IC.star,a=>openAlbum(a.id)],
   ['wunsch',()=>!WU().length&&sichAlben().length>1,()=>'Where else would you like to go?','Collect dream destinations on your map',IC.flag,()=>wunschSheet()],
   ['event',()=>new Date().getMonth()===11&&sichAlben().length>0&&!S.albums.some(a=>a.ev),()=>'Christmas fits in here too','Collect celebrations under “Events”',IC.cal,()=>{tippAlben();evSetz(1)}],

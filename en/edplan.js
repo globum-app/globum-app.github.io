@@ -101,7 +101,7 @@ function edZahlen(a){if(a.zahlen)return a.zahlen;const s=span(a),tage=s?Math.rou
 // Baut alle Szenen. Ergebnis: {sz, st}, st sind die Halte für die Kamerafahrt
 // Bilder mit Text, die nur auf der Karte, im Titel oder zu mehreren zu sehen wären, bekommen einen eigenen Schnitt, sofern die zeitliche Reihenfolge es zulässt
 function edWortPlatz(sz,l){for(const x of l){if(!edW[x.id]||sz.some(s=>s.typ==='bild'&&s.p?.length===1&&s.p[0]===x))continue;const B=sz.filter(s=>s.typ==='bild'&&s.p?.length);let b=-1;B.forEach((s,i)=>{const v=B[i-1]?.p.at(-1),n=B[i+1]?.p[0];if(s.p.some(p=>p!==x&&edMuss(p))||v&&kt(v)>kt(x)||n&&kt(n)<kt(x))return;if(b<0||s.p.includes(x)&&!B[b].p.includes(x)||s.b-s.a>B[b].b-B[b].a&&!B[b].p.includes(x))b=i});if(b<0)continue;const s=B[b];s.p=[x];s.det=0;if(s.dat!=null)s.dat=x.t}}
-function edSzenen(a,k,plan,mix,tour=EDV[k].tour,tp=2){edW=a.edit?.w||{};sortPhotos(a);const V=EDV[k],l=edZeit(a),alle=edStopps(a,l);let nr=mix;const tb=60/KLANG[k].bpm,sek=plan.ende*tb,
+function edSzenen(a,k,plan,mix,tour=EDV[k].tour,tp=2){edW=tbWorte(a);sortPhotos(a);const V=EDV[k],l=edZeit(a),alle=edStopps(a,l);let nr=mix;const tb=60/KLANG[k].bpm,sek=plan.ende*tb,
     // Mehr Bilder als Platz: weniger Karte, längere Halte, dichtere Bilder
     voll=l.length>sek*.4;const sz=[],teil=n=>plan.teile.find(t=>t.n===n),will=d=>{const v=V.viel[d>=2?2:d>=1?1:0];return voll&&v===3&&['nacht','vhs'].includes(V.art)?4:v},kurz=d=>voll&&d>=2&&will(d)<3?d/2:d;
   const ort=p=>p&&a.evo?.has(p.id)?a.evo.get(p.id):a.ev?p?a.wo||'':'':p&&p.lat!=null&&a.places.length?nearest(a,p).n:'';

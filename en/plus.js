@@ -5,7 +5,7 @@ const kOf=p=>p.k||(p._k??=WORLD.length?locate(WORLD,p.lat,p.lon)?.properties.k||
 const landsOf=a=>new Set(proof(a).map(p=>p.k||a.places.find(q=>km(p,q)<3)?.k||kOf(p)).filter(Boolean));
 const bare=a=>!a.photos.length&&!upc(a);
 // Entwurf eines neuen Albums
-const dropDraft=()=>{const d=S.draft;if(!d)return;dropBlobs(d.trips.filter(t=>!t.done).flatMap(t=>t.photos));S.draft=null;save()};
+const dropDraft=()=>{const d=S.draft;if(!d)return;dropBlobs(d.trips.filter(t=>!t.done).flatMap(t=>[...t.photos,...pkFotos(t)]));S.draft=null;save()};
 const draftN=d=>d.trips.filter(t=>!t.done).flatMap(t=>t.photos);
 const draftCard=()=>{const d=S.draft;if(!d)return'';const l=draftN(d);return l.length?`<div class="dcard">${covImg({photos:l,stays:[]},'sq')}<span><b>Your draft</b><small>${esc(d.trips.find(t=>!t.done)?.title||'New album')}, ${cnt(l)}</small></span><button class="btn sm" data-act="draft">Continue</button><button class="x" data-act="draftx" aria-label="Discard draft">${IC.bin}</button></div>`:''};
 // Passt eine Gruppe neuer Bilder zu einer geplanten oder laufenden Reise?

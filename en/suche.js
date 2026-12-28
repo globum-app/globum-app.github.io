@@ -1,5 +1,5 @@
 // Suche bei den Alben (Team, 25.12.2026): findet auch Bildtexte, eigene Worte aus dem Edit, Unterkünfte, Wörter, Events und Archiviertes
-const suchText=a=>[a.title,a.wo||'',EVT[a.ev]||'',...a.places.map(p=>p.n+' '+(CBY[p.k]?.n||'')),...a.people.map(i=>person(i)?.name||''),...(a.stays||[]).map(s=>(s.name||'')+' '+(s.note||'')),...(a.words||[]).map(w=>(w.w||'')+' '+(w.m||''))].join(' ');
+const suchText=a=>[a.title,a.wo||'',EVT[a.ev]||'',...a.places.map(p=>p.n+' '+(CBY[p.k]?.n||'')),...a.people.map(i=>person(i)?.name||''),...(a.stays||[]).map(s=>(s.name||'')+' '+(s.note||'')),...(a.words||[]).map(w=>(w.w||'')+' '+(w.m||'')),...tbHat(a).map(d=>a.tb[d]),...(pkDa(a)?[...(a.pack.l||[]).map(x=>x.x),a.pack.n||'']:[])].join(' ');
 const suchPasst=(a,q)=>!q||fold(suchText(a)).includes(q);
 const bildTexte=(a,p)=>[p.cap,a.edit?.w?.[p.id]].filter(Boolean);
 // Was die Albenliste selbst nicht zeigt: andere Art, Archiv und einzelne Bilder

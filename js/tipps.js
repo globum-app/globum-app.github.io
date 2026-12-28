@@ -3,6 +3,8 @@
 const tippAlb=(n,f=()=>true)=>sichAlben().filter(a=>!a.arch&&a.photos.length>=n&&f(a)).sort((a,b)=>D(span(b)?.[0]||0)-D(span(a)?.[0]||0))[0];
 const TIPPS=()=>[
   ['edit',()=>tippAlb(8,a=>!a.film),a=>`Mach ein Video aus „${esc(a.title)}“`,'Mit Musik, in weniger als einer Minute',IC.play,a=>openAlbum(a.id,1)],
+  ['tage',()=>S.albums.find(a=>tbLaeuft(a,today())&&!tbHat(a).length),a=>`Halte „${esc(a.title)}“ in Worten fest`,'Ein paar Zeilen am Tag, nur für dich',IC.tb,a=>tbAuf(a.id)],
+  ['pack',()=>S.albums.find(a=>upc(a)&&pkKann(a)&&!istBspA(a.id)&&!pkDa(a)),a=>`Was kommt mit? „${esc(a.title)}“`,'Schreib deine Packliste, auch mit Foto vom Koffer',IC.pack,a=>{openAlbum(a.id);packSheet(a)}],
   ['fav',()=>tippAlb(20,a=>!a.photos.some(p=>p.fav)),()=>'Gib deinen besten Bildern einen Stern','Sie kommen dann in jedem Video vor',IC.star,a=>openAlbum(a.id)],
   ['wunsch',()=>!WU().length&&sichAlben().length>1,()=>'Wohin möchtest du noch?','Sammle Wunschziele auf deiner Karte',IC.flag,()=>wunschSheet()],
   ['event',()=>new Date().getMonth()===11&&sichAlben().length>0&&!S.albums.some(a=>a.ev),()=>'Auch Weihnachten passt hier rein','Feste sammelst du unter „Events“',IC.cal,()=>{tippAlben();evSetz(1)}],
