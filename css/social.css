@@ -126,7 +126,7 @@
 .cday header{display:flex;align-items:center;gap:13px;max-width:640px;margin:0 auto 26px}.cday header>b{font:700 64px/.8 var(--atitle);letter-spacing:-.06em;color:var(--aacc)}.cday header h2{font-size:23px}.cday header p{color:var(--asoft);margin-top:3px;line-height:1.3}[data-style=buch] .cday header>b{font-weight:500}
 .mapc{margin:40px auto 12px}.mapc .mapb{position:relative;margin:0;rotate:calc(-1.3deg*var(--cr));z-index:1}.mapc .mini{border:var(--cb) solid var(--print);border-radius:var(--prad);box-shadow:0 9px 22px -5px rgba(10,12,20,.34);box-sizing:border-box}.rn{left:auto!important;right:10px;bottom:-12px!important;font-size:24px;border-radius:2px}
 /* Freunde verwalten, kommende Reise */
-.two .trip2{grid-column:1/-1;background:var(--pin);color:var(--onpin)}.pass .two .btn svg{width:20px;height:20px}.red,.red svg{color:var(--pin)!important}.fgo b svg{width:17px;height:17px;vertical-align:-3px;margin-left:6px;color:var(--soft)}
+.two .trip2{grid-column:1/-1;background:var(--pin);color:var(--onpin)}.pass .two .btn svg{width:20px;height:20px}.red,.red svg{color:var(--pin)!important}.fgo b>svg{width:17px;height:17px;vertical-align:-3px;margin-left:6px;color:var(--soft)}
 .pin.pl .nopic{background:var(--card);color:var(--pin);border:2.5px dashed var(--pin)}.ahead .seg.off{visibility:hidden}.covers .pic .mini{height:100%;border-radius:0}.covers .pic .mini svg{width:100%;height:100%}.covers .mini text{font-size:25px}
 .plan{margin:8px 0 10px;background:var(--apage);border-radius:22px;padding:20px}.cntd{font:700 clamp(34px,10vw,50px)/1 var(--atitle);letter-spacing:-.04em;color:var(--aacc);margin-bottom:9px}
 

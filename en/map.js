@@ -19,6 +19,8 @@ function untergrund(m){const c=document.createElement('canvas');c.className='kgr
     g.setTransform(1,0,0,1,0,0);g.clearRect(x0+1,y0+1,x1-x0-2,y1-y0-2);voll=true};
   const jetzt=()=>mal(m.getCenter(),m.getZoom());m.on('move',jetzt);/* kommt auch bei jedem Zoomschritt */R.on('update',jetzt);/* sobald die genaue Karte fertig ist, wieder weg */m.on('zoomanim',e=>mal(e.center,e.zoom));setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(m._mapPane)grLand()}),1500)}
 function baseMap(el,opt={}){const m=L.map(el,{zoomControl:false,attributionControl:false,minZoom:opt.minZoom??2,maxZoom:12,zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:90,maxBounds:[[-72,-200],[86,200]],maxBoundsViscosity:.8,preferCanvas:true,renderer:L.canvas({padding:opt.rand??.3})});{const r=m.remove;/* Schließen mitten im Zoomen: nachlaufende Bewegungen dürfen ins Leere gehen */m.remove=function(){if(!m._mapPane)return m;/* nicht stop(): das zeichnet erst noch alles neu */m._stop();r.call(m);m._getMapPanePos=()=>L.point(0,0);m._onZoomTransitionEnd=m._onPanTransitionEnd=m._onPanTransitionStep=()=>{};return m}};
+  // Große Karten zeichnen beim Aufgehen wenig Rand (geht schneller), danach mehr. Umstellen nur hier, direkt bevor das Kartenbild neu gezeichnet wird (deshalb vor allen Ebenen angemeldet): Dazwischen rechnet Leaflet beim Zoomen mit dem neuen Rand am alten Bild und es springt
+  m.on('moveend',()=>{if(m.weit){m.weit=0;m.options.renderer.options.padding=.3}});
   m.land=L.geoJSON(WORLD,{style:styleFn(),interactive:false}).addTo(m);m.lakes=L.geoJSON(LAKES,{style:()=>({fillColor:cssv('--sea'),fillOpacity:1,stroke:false}),interactive:false}).addTo(m);
   untergrund(m);
   // Beim Reinzoomen genaue Grenzen für die sichtbaren Länder einsetzen, dazu die kleinen Orte laden
