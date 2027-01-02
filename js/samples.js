@@ -1,7 +1,6 @@
 // Beispieldaten. Fotos: [Bild, Aufnahmezeit, Index des Ortes, Bildtext]. Alle Beispielfotos sind CC0, jede Quelle steht in img/QUELLEN.txt.
 const PORTRAIT=new Set('fo4 mt4 ba1 bo3 sw3 st1 st2 st3 st4 ice1 ice5 usa4 usa6 bcn2 ita2 dol4 dol7 sgp3 nam4 bln4 tex1 tex1b tex2 ber5 ber3 kop2 ber6 sax3 boh2 kop3 lis3'.split(' '));
 const SAMPLE_PEOPLE=[['p1','Lena','#b5475f'],['p2','Jonas','#2f6f8f'],['p3','Mama','#8a6a2f'],['p4','Emre','#4c7a52'],['p5','Sophie','#7a5596']];
-const SAMPLE_CONTACTS=['Anna Vogel','Ben Krüger','Clara Neumann','David Yilmaz','Emre Aydın','Franziska Roth','Jonas Weber','Lena Hoffmann','Mama','Noah Schubert','Papa','Sophie Lang','Tim Becker'];
 const SAMPLE_ALBUMS=[
 {id:'s-dolomiten',title:'München – Dolomiten 2026',style:'magazin',cover:'dol1',people:['p1','p2'],
  places:[['München',48.137,11.575,'DEU'],['Meran',46.67,11.16,'ITA'],['Dolomiten',46.48,11.77,'ITA']],

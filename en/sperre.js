@@ -36,5 +36,5 @@ const sperrKarte=t=>{const a=X().zu.antrag;return`<div class="uhead"><h1>${t}</h
   netTun=async(...a)=>{if(!sperrDa())return tun(...a);sperrScreen();return{ok:false,status:403,zu:1}};
   const zu=(f,frei)=>(...a)=>sperrDa()&&!frei?.(...a)?sperrScreen():f(...a);
   chatScreen=zu(chatScreen);profScreen=zu(profScreen,isMe);newStory=zu(newStory);storyView=zu(storyView);newPost=zu(newPost);sendTo=zu(sendTo);notesScreen=zu(notesScreen);commentsSheet=zu(commentsSheet);stampView=zu(stampView);postsScreen=zu(postsScreen,isMe);
-  findSheet=zu(findSheet);contactsSheet=zu(contactsSheet);anfrSheet=zu(anfrSheet);grNeu=zu(grNeu);friendMenu=zu(friendMenu);answerInv=zu(answerInv);answerReq=zu(answerReq);crewSheet=zu(crewSheet);feedbackSheet=zu(feedbackSheet);reportSheet=zu(reportSheet);entblock=zu(entblock);
+  findSheet=zu(findSheet);anfrSheet=zu(anfrSheet);grNeu=zu(grNeu);friendMenu=zu(friendMenu);answerInv=zu(answerInv);answerReq=zu(answerReq);crewSheet=zu(crewSheet);feedbackSheet=zu(feedbackSheet);reportSheet=zu(reportSheet);entblock=zu(entblock);
   for(const k of['merk','newpost','newstory','story','notes','comments','addf','stamps','stampit','reqy','reqn','addu'])if(SACT[k])SACT[k]=zu(SACT[k]);SACT.sperre=()=>sperrScreen()})();

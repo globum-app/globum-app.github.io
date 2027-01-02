@@ -1,4 +1,4 @@
-// Codes per E-Mail: Passwort vergessen, E-Mail bestätigen, Zustimmung der Eltern (unter ELTERNAGE).
+// Codes per E-Mail: Passwort vergessen, E-Mail bestätigen.
 // Alles schaltet sich selbst frei, sobald am Server "Confirm email" an ist (mailer_autoconfirm false). Einrichtung: supabase/E-Mail-Anleitung.md
 // Der Code kommt aus der E-Mail, man tippt ihn in der App ein. So braucht es keine Links zurück in die App.
 let mailDa=null;
@@ -55,18 +55,3 @@ async function pwVergessen(vor,fertig){const an=await mailAn();if(an===null)retu
 async function pwVergessenHier(){const an=await mailAn();if(!an)return toast(an===null?MAILWEG:'Gerade lassen sich keine E-Mails verschicken');const mail=await sbMail();if(!mail)return toast(MAILWEG);
   const z=await pwMitCode(mail,async(pw,sitz)=>{sbNimm(sitz);await vtNeu(sitz);X().me.pwh=await pwHash(pw);save();pwMerken(mail,pw);toast('Dein Passwort ist geändert')});if(z.err)toast(z.zu?'Dein Passwort bleibt, wie es war':z.err)}
 
-// Zustimmung der Eltern: Ein Elternteil bekommt den Code und gibt ihn ein. Der Server merkt sich Adresse und Zeitpunkt (Tabelle eltern).
-async function elternFragen(){const st=await sbRpc('eltern_stand');if(st.ok&&st.ja)return true;if(st.status===0){toast(MAILWEG);return false}
-  return new Promise(fertig=>{let busy=false,weiter=false;const f=t=>{const e=$('#elerr',s.el);e.hidden=!t;e.textContent=t||''};
-    const s=sheet('Zustimmung deiner Eltern',`<p>Du bist unter ${ELTERNAGE}. Deshalb muss deine Mutter, dein Vater oder wer das Sorgerecht hat zustimmen.</p><p>${APPN} schickt dieser Person eine E-Mail mit einem Code. Wer zustimmt, gibt ihn hier ein.</p><label class="f"><span>E-Mail-Adresse eines Elternteils</span><input id="elm" class="inp" type="email" autocomplete="off" autocapitalize="none" value="${esc(st.mail||'')}" enterkeyhint="send"></label><small class="rerr" id="elerr" role="alert" hidden></small>`,{input(){f('')},
-      async go(b){if(busy)return;const mail=$('#elm',s.el).value.trim().toLowerCase();if(!MAILOK.test(mail))return f('Bitte prüf die E-Mail-Adresse');if(mail===(X().me.email||'').toLowerCase())return f('Das ist deine eigene Adresse. Hier muss die deiner Eltern stehen');
-        busy=true;b.disabled=true;const neu=()=>sbAuth('otp',{email:mail,create_user:true,data:{eltern:'1'}});let r=await sbRpc('eltern_anfrage',{adresse:mail}),e=r.ok?'':r.status===0?MAILWEG:r.fehler||'Hat nicht geklappt';if(!e){r=await neu();if(!r.ok)e=mailFehler(r)}busy=false;b.disabled=false;if(!s.el.isConnected)return;if(e)return f(e);
-        weiter=true;s.close();const ok=await codeSheet({titel:'Code für die Eltern',text:`<p>Der Code ist an <b>${esc(mail)}</b> unterwegs.</p><p>Für die Eltern: Mit dem Code erlaubst du deinem Kind, ${APPN} zu nutzen, und stimmst den Nutzungsbedingungen und der Datenschutzerklärung zu.</p>`,knopf:'Zustimmen',neu,selbst:false,
-          async pruefe(c){const v=await sbAuth('verify',{type:'email',email:mail,token:c});if(!v.ok||!v.access_token)return codeFehler(v);
-            // Kurz mit dem Zugang der Eltern zustimmen, er wird nicht gespeichert
-            try{const q=await fetch(SUPA.url+'/rest/v1/rpc/eltern_ja',{method:'POST',headers:{apikey:SUPA.key,authorization:'Bearer '+v.access_token,'content-type':'application/json'},body:JSON.stringify({kind:sbSess?.uid})}),j=await q.json().catch(()=>({}));
-              fetch(SUPA.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPA.key,authorization:'Bearer '+v.access_token}}).catch(()=>{});
-              return q.ok&&j.status===200?'':((SPRACHE==='en'?enFehl(j.fehler):j.fehler)||'Die Zustimmung ließ sich nicht speichern')+'. Bitte fordere einen neuen Code an'}catch(e){return MAILWEG}}});fertig(ok)}},'<button class="btn" data-do="go">Code schicken</button>');
-    s.onclose=()=>{if(!weiter)fertig(false)}})}
-// Der Server lässt ein Konto unter ELTERNAGE ohne Zustimmung nicht zu (Antwort eltern:true bei hallo)
-let elternOffen=false;async function elternNoetig(){if(elternOffen||$('.intro'))return;elternOffen=true;try{if(await elternFragen()){X().me.legal={...(X().me.legal||{}),eltern:2};save();netInit();toast('Danke, die Zustimmung ist gespeichert')}else toast('Ohne Zustimmung bleibst du vom Server getrennt. Du findest das beim nächsten Start wieder')}finally{elternOffen=false}}
